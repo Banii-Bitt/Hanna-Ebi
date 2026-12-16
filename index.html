@@ -321,28 +321,36 @@ const LYRICS=[
 const audio=document.getElementById('audio');
 const musicVisual=document.getElementById('musicVisual');
 const lyric=document.getElementById('lyric'),progress=document.getElementById('progress');
+  
 async function playSection(){
- try{
-   if(audio.currentTime<65||audio.currentTime>=120)audio.currentTime=65;
-   await audio.play();musicVisual.classList.add('playing');
- }catch(e){musicVisual.classList.remove('playing');}
+  try{
+    await audio.play();
+    musicVisual.classList.add('playing');
+  }catch(e){
+    console.error("Gagal memutar musik:", e);
+    musicVisual.classList.remove('playing');
+  }
 }
+
 document.getElementById('start').addEventListener('click',()=>{
- if(!audio.src){
-   musicVisual.classList.add('playing');
-   return;
- }
- playSection();
+  playSection();
 });
-document.getElementById('pause').addEventListener('click',()=>audio.pause());
-audio.addEventListener('play',()=>musicVisual.classList.add('playing'));
-audio.addEventListener('pause',()=>musicVisual.classList.remove('playing'));
-audio.addEventListener('timeupdate',()=>{if(audio.currentTime>=120){audio.pause();audio.currentTime=120}});
+
+document.getElementById('pause').addEventListener('click',()=>{
+  audio.pause();
+});
+
+audio.addEventListener('play',()=>{
+  musicVisual.classList.add('playing');
+});
+
+audio.addEventListener('pause',()=>{
+  musicVisual.classList.remove('playing');
+});
+
 audio.addEventListener('timeupdate',()=>{
- let s=audio.currentTime,shown=Math.max(0,Math.min(55,s-65));
- clock.textContent=`${fmt(Math.min(120,s))} / 02:00`;progress.style.width=(shown/55*100)+'%';
- if(s>=65&&s<=120){let current=LYRICS[0];for(const item of LYRICS){if(s>=item.time)current=item}lyric.textContent=current.text}
- else if(s<65)lyric.textContent='Problem — OSA';else lyric.textContent='♡';
+  progress.style.width =
+    (audio.currentTime / audio.duration * 100) + '%';
 });
 </script>
 </body>
